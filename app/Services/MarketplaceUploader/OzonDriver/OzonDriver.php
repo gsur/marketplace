@@ -32,7 +32,29 @@ class OzonDriver implements Driver
 
     public function stocks( array $products ) {
 
-        $body = json_encode( $products );
+        //Трансфортирование входящих данных в вид необходимый для ozon
+        /**
+         * {
+            "stocks": [
+                    {
+                    "offer_id": "PG-2404С1",
+                    "product_id": 55946,
+                    "stock": 4
+                    }
+                ]
+            }
+         */
+        $products = array_map( function( $item ) {
+
+            return [
+                "offer_id" => $item[ 'articulus' ],
+                "product_id" => 0,
+                "stock" => $item[ 'stock' ],
+            ];
+        }, $products );
+
+        $body = json_encode( [ 'stocks' => $products ] );
+
         $request = new \GuzzleHttp\Psr7\Request( 'POST', 'v1/product/import/stocks', [], $body );
 
         try {

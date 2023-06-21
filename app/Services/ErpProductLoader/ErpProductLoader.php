@@ -25,6 +25,11 @@ class ErpProductLoader
         return json_decode( $this->client->get( '' )->getBody()->getContents(), true );
     }
 
+    /**
+     * Получить массив остатков вида [ артикул => остаток ]
+     *
+     * @return array
+     */
     public function getStocks() {
 
         $products = $this->getProducts();
@@ -40,7 +45,8 @@ class ErpProductLoader
 
                         $stock = [];
                         $stock[ 'articulus' ] = $product[ 'ItemArt' ];
-                        $stock[ 'stock' ] = $store[ 'Total' ];
+                        //Временно наличие необходимо поставить 0
+                        $stock[ 'stock' ] = 0;//$store[ 'Total' ];
 
                         $stocks[] = $stock;
                     }
