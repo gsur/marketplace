@@ -40,11 +40,11 @@ class SetStocks extends Command
      */
     public function handle()
     {
-        $client = new ErpProductLoader();
+        $epLoader = new ErpProductLoader();
 
         $mpUploader = new MarketplaceUploader();
 
-        $mpUploader->upload( $client->getStocks() );
+        $mpUploader->upload( $epLoader->getStocks() );
 
         return 0;
     }
