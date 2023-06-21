@@ -3,6 +3,6 @@
     return [
 
         'drivers' => [
-            'ozon' => \App\Services\ErpProductsLoader\OzonDriver\OzonDriver::class,
+            'ozon' => \App\Services\MarketplaceUploader\OzonDriver\OzonDriver::class,
         ],
     ];

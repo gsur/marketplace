@@ -24,4 +24,30 @@ class ErpProductLoader
 
         return json_decode( $this->client->get( '' )->getBody()->getContents(), true );
     }
+
+    public function getStocks() {
+
+        $products = $this->getProducts();
+
+        $stocks = [];
+        foreach ( $products as $product ) {
+
+            if ( isset( $product[ 'ItemArt' ] ) && isset( $product[ 'Stores' ] ) ) {
+
+                foreach ( $product[ 'Stores'] as $store ) {
+
+                    if ( $store[ 'StoreName' ] === "Маркетплейсы" && isset( $store[ 'Total' ] ) ) {
+
+                        $stock = [];
+                        $stock[ 'articulus' ] = $product[ 'ItemArt' ];
+                        $stock[ 'stock' ] = $store[ 'Total' ];
+
+                        $stocks[] = $stock;
+                    }
+                }
+            }
+        }
+
+        return $stocks;
+    }
 }
