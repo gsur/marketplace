@@ -44,9 +44,8 @@ class ErpProductLoader
                     if ( $store[ 'StoreName' ] === "Маркетплейсы" && isset( $store[ 'Total' ] ) ) {
 
                         $stock = [];
-                        $stock[ 'articulus' ] = $product[ 'ItemArt' ];
-                        //Временно наличие необходимо поставить 0
-                        $stock[ 'stock' ] = 0;//$store[ 'Total' ];
+                        $stock[ 'articulus' ]   = $product[ 'ItemArt' ];
+                        $stock[ 'stock' ]       = $store[ 'Total' ];
 
                         $stocks[] = $stock;
                     }
