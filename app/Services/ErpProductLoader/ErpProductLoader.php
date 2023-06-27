@@ -45,7 +45,7 @@ class ErpProductLoader
 
                         $stock = [];
                         $stock[ 'articulus' ]   = $product[ 'ItemArt' ];
-                        $stock[ 'stock' ]       = $store[ 'Total' ];
+                        $stock[ 'stock' ]       = $store[ 'Available' ];
 
                         $stocks[] = $stock;
                     }
