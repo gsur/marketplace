@@ -30,7 +30,7 @@ class ErpProductLoader
      *
      * @return array
      */
-    public function getStocks() {
+    public function getStocks( string $storeName ) {
 
         $products = $this->getProducts();
 
@@ -41,7 +41,7 @@ class ErpProductLoader
 
                 foreach ( $product[ 'Stores'] as $store ) {
 
-                    if ( $store[ 'StoreName' ] === "Маркетплейсы" && isset( $store[ 'Total' ] ) ) {
+                    if ( $store[ 'StoreName' ] === $storeName && isset( $store[ 'Available' ] ) ) {
 
                         $stock = [];
                         $stock[ 'articulus' ]   = $product[ 'ItemArt' ];

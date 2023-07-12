@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 
 use App\Services\ErpProductLoader\ErpProductLoader;
 use App\Services\MarketplaceUploader\MarketplaceUploader;
+use App\Services\MarketplaceUploader\OzonDriver\OzonDriver;
 use Illuminate\Console\Command;
 
 class SetStocks extends Command
@@ -44,7 +45,7 @@ class SetStocks extends Command
 
         $mpUploader = new MarketplaceUploader();
 
-        $mpUploader->upload( $epLoader->getStocks() );
+        $mpUploader->upload( $epLoader->getStocks( "Маркетплейсы" ) );
 
         return 0;
     }
