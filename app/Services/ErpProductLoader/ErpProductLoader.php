@@ -37,9 +37,12 @@ class ErpProductLoader
         $stocks = [];
         foreach ( $products as $product ) {
 
-            if ( isset( $product[ 'ItemArt' ] ) && isset( $product[ 'Stores' ] ) ) {
+            if ( isset(  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] )
+                &&  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] != 'ПТК' ) {
 
-                foreach ( $product[ 'Stores'] as $store ) {
+                if ( isset($product['ItemArt']) && isset($product['Stores'])) {
+
+                    foreach ( $product[ 'Stores'] as $store ) {
 
                     if ( $store[ 'StoreName' ] === $storeName && isset( $store[ 'Available' ] ) ) {
 
@@ -47,7 +50,8 @@ class ErpProductLoader
                         $stock[ 'articulus' ]   = $product[ 'ItemArt' ];
                         $stock[ 'stock' ]       = $store[ 'Available' ];
 
-                        $stocks[] = $stock;
+                            $stocks[] = $stock;
+                        }
                     }
                 }
             }
