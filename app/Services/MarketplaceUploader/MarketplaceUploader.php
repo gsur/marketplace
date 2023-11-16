@@ -11,7 +11,12 @@ class MarketplaceUploader
         $this->drivers = config( 'markets.drivers' );
     }
 
-    public function upload( array $products ) {
+    /**
+     * @param array $products
+     * @return void
+     * @throws NotDriverException
+     */
+    public function upload( array $products ) : void {
 
         foreach ( $this->drivers as $driverId => $driverClassName ) {
 

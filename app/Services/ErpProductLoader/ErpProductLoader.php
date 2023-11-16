@@ -3,6 +3,8 @@
 namespace App\Services\ErpProductLoader;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\GuzzleException;
 
 class ErpProductLoader
 {
@@ -20,43 +22,22 @@ class ErpProductLoader
         ] );
     }
 
-    public function getProducts() {
-
-        return json_decode( $this->client->get( '' )->getBody()->getContents(), true );
-    }
-
     /**
-     * Получить массив остатков вида [[ артикул, остаток ], ...]
-     *
      * @return array
      */
-    public function getStocks( string $storeName ) {
+    public function getProducts() : array {
 
-        $products = $this->getProducts();
+        try {
 
-        $stocks = [];
-        foreach ( $products as $product ) {
+            $result =  $this->client->get( '' );
+        } catch ( ClientException $exception ) {
 
-            if ( isset(  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] )
-                &&  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] != 'ПТК' ) {
+            $result = $exception->getResponse();
+        } catch ( GuzzleException $exception ) {
 
-                if ( isset($product['ItemArt']) && isset($product['Stores'])) {
-
-                    foreach ( $product[ 'Stores'] as $store ) {
-
-                    if ( $store[ 'StoreName' ] === $storeName && isset( $store[ 'Available' ] ) ) {
-
-                        $stock = [];
-                        $stock[ 'articulus' ]   = $product[ 'ItemArt' ];
-                        $stock[ 'stock' ]       = $store[ 'Available' ];
-
-                            $stocks[] = $stock;
-                        }
-                    }
-                }
-            }
+            $result = $exception->getMessage();
         }
 
-        return $stocks;
+        return json_decode( $result->getBody()->getContents(), true ) ?? [];
     }
 }

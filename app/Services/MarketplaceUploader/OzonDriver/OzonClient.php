@@ -24,7 +24,14 @@ class OzonClient
         ] );
     }
 
-    private function clientResult( $uri = '', $body = null, string $method = 'POST', $headers = []  ) {
+    /**
+     * @param string $uri
+     * @param string|null $body
+     * @param string $method
+     * @param array $headers
+     * @return string
+     */
+    private function clientResult( string$uri = '', ?string $body = null, string $method = 'POST', array $headers = []  ) : string {
 
         try {
 
@@ -39,12 +46,77 @@ class OzonClient
         return $result->getBody()->getContents();
     }
 
-    public function setStocks( string $body ) {
+    /**
+     * Принимает
+     * {
+        "stocks": [
+                    {
+                        "offer_id": "PH11042",
+                        "product_id": 313455276,
+                        "stock": 100,
+                        "warehouse_id": 22142605386000
+                    }
+                ]
+            }
+     * Отдает
+     * Успех
+     * {
+        "result": [
+            {
+                "warehouse_id": 22142605386000,
+                "product_id": 118597312,
+                "offer_id": "PH11042",
+                "updated": true,
+                "errors": [ ]
+            }
+        ]
+        }
+     * Ошибка
+     * {
+        "code": 0,
+            "details": [
+                {
+                    "typeUrl": "string",
+                    "value": "string"
+                }
+            ],
+            "message": "string"
+        }
+     * @param string $body
+     * @return string
+     */
+    public function setStocks( string $body ) : string {
 
         return $this->clientResult( 'v2/products/stocks', $body );
     }
 
-    public function getWareHouses() {
+    /**
+     * Отдает
+     * Успех
+     * {
+        "result": [
+                {
+                    "warehouse_id": 15588127982000,
+                    "name": "Proffi (Панорама Групп)",
+                    "is_rfbs": false
+                },
+                ...
+            ]
+         }
+     * Ошибка
+     * {
+            "code": 0,
+            "details": [
+                {
+                    "typeUrl": "string",
+                    "value": "string"
+                }
+            ],
+            "message": "string"
+        }
+     * @return string
+     */
+    public function getWarehouses() : string {
 
         return $this->clientResult( 'v1/warehouse/list' );
     }

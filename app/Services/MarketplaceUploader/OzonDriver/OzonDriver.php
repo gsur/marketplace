@@ -22,45 +22,83 @@ class OzonDriver implements Driver
     }
 
 
-    public function stocks( array $products ) {
+    /**
+     * @param array $products
+     * @return string|null
+     */
+    public function stocks( array $products ) : ?string {
 
-        $warehouseID = $this->getWarehouseIdByName( 'Склад Софийская' );
+        $products = $this->getStocks( $products );
 
-        if ( $warehouseID ) {
+        $body = json_encode( $products );
 
-            //Трансфортирование входящих данных в вид необходимый для ozon
-            /**
-             * {
-             * "stocks": [
-             * {
-             * "offer_id": "PG-2404С1",
-             * "product_id": 55946,
-             * "stock": 4
-             * }
-             * ]
-             * }
-             */
-            $products = array_map( function ($item) use ( $warehouseID ) {
-
-                return [
-                    "offer_id"      => $item['articulus'],
-                    "product_id"    => 0,
-                    "stock"         => $item['stock'],
-                    "warehouse_id"  => $warehouseID,
-                ];
-            }, $products );
-
-            $body = json_encode(['stocks' => $products]);
-
-            return $this->client->setStocks( $body );
-        }
+        return $this->client->setStocks( $body );
 
         return null;
     }
 
-    public function getWarehouseIdByName( string $name ) {
+    /**
+     * Трансфортирование входящих данных в вид необходимый для ozon
+     *
+     * {
+      "stocks": [
+              {
+                  "offer_id": "PG-2404С1",
+                  "product_id": 55946,
+                  "stock": 4
+              }
+          ]
+      }
+     *
+     *
+     * @param array $products
+     * @return array
+     */
+    private function getStocks( array $products ) : array {
 
-        $warehouses = json_decode( $this->client->getWareHouses(), true );
+        $warehouseID = $this->getWarehouseIdByName( config( 'ozon.warehouse_name') );
+
+        if ( !$warehouseID )
+            return [];
+
+        $storeName = config( 'ozon.stocks_from' );
+
+        $stocks = [];
+        foreach ( $products as $product ) {
+            //Бренд не ПТК
+            if ( isset(  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] )
+                &&  $product[ 'properties' ][ 'manufacturer' ][ 'value' ] != 'ПТК' ) {
+
+                if ( isset($product['ItemArt']) && isset($product['Stores'])) {
+
+                    foreach ( $product[ 'Stores'] as $store ) {
+
+                        if ( $store[ 'StoreName' ] === $storeName && isset( $store[ 'Available' ] ) ) {
+
+                            $stock = [];
+                            $stock[ 'offer_id' ]        = $product[ 'ItemArt' ];
+                            $stock[ 'stock' ]           = $store[ 'Available' ];
+                            $stock[ 'product_id' ]      = 0;
+                            $stock[ 'warehouse_id' ]    = $warehouseID;
+
+                            $stocks[] = $stock;
+                        }
+                    }
+                }
+            }
+        }
+
+        return [ 'stocks' => $stocks ];
+    }
+
+
+    /**
+     * @param string $name
+     * @return mixed
+     */
+    public function getWarehouseIdByName( string $name ) : mixed {
+
+        $warehouses = json_decode( $this->client->getWarehouses(), true );
 
         $warehouses = $warehouses[ 'result' ] ?? [];
 
@@ -72,6 +110,6 @@ class OzonDriver implements Driver
             }
         }
 
-        return 0;
+        return null;
     }
 }
