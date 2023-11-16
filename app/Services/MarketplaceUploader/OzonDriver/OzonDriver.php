@@ -10,20 +10,11 @@ use GuzzleHttp\Psr7\Request;
 class OzonDriver implements Driver
 {
 
-    private Client $client;
+    private OzonClient $client;
 
     public function __construct() {
 
-        $this->client = new Client( [
-
-            'base_uri' => 'https://api-seller.ozon.ru',
-            'headers' => [
-
-                'Client-Id' => config( 'ozon.client_id'),
-                'Api-Key' => config( 'ozon.api_key'),
-                'Content-Type' => 'application/json',
-            ],
-        ] );
+        $this->client = new OzonClient();
     }
 
     public function import( array $products ) {
@@ -61,24 +52,15 @@ class OzonDriver implements Driver
 
             $body = json_encode(['stocks' => $products]);
 
-            $request = new \GuzzleHttp\Psr7\Request('POST', 'v2/products/stocks', [], $body);
-
-            return $this->clientResult($request);
+            return $this->client->setStocks( $body );
         }
 
         return null;
     }
 
-    public function warehouseList() {
-
-        $request = new \GuzzleHttp\Psr7\Request( 'POST', 'v1/warehouse/list' );
-
-        return $this->clientResult( $request );
-    }
-
     public function getWarehouseIdByName( string $name ) {
 
-        $warehouses = json_decode( $this->warehouseList(), true );
+        $warehouses = json_decode( $this->client->getWareHouses(), true );
 
         $warehouses = $warehouses[ 'result' ] ?? [];
 
@@ -91,18 +73,5 @@ class OzonDriver implements Driver
         }
 
         return 0;
-    }
-
-    private function clientResult( Request $request ) {
-
-        try {
-
-            $result = $this->client->sendAsync($request)->wait();
-        } catch ( ClientException $exception ) {
-
-            $result = $exception->getResponse();
-        }
-
-        return $result->getBody()->getContents();
     }
 }

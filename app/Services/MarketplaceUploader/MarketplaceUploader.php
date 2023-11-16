@@ -20,6 +20,7 @@ class MarketplaceUploader
             if ( !( $driver instanceof Driver ) )
                 throw new NotDriverException();
 
+            $driver->import( $products );
             $driver->stocks( $products );
         }
     }
