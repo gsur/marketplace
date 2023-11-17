@@ -26,15 +26,13 @@ class OzonDriver implements Driver
      * @param array $products
      * @return string|null
      */
-    public function stocks( array $products ) : ?string {
+    public function stocks( array $products ) : string {
 
         $products = $this->getStocks( $products );
 
         $body = json_encode( $products );
 
         return $this->client->setStocks( $body );
-
-        return null;
     }
 
     /**
