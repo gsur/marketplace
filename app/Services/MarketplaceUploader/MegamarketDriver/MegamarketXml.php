@@ -45,23 +45,23 @@ class MegamarketXml
     }
 
     /**
-     * @param string $id
-     * @param bool $available
-     * @param string $name
-     * @param string $price
-     * @param string $categoryId
-     * @param string $barcode
-     * @param string|null $vat
-     * @param string|null $url
-     * @param string|null $oldprice
-     * @param array $pictures
-     * @param DOMElement|null $shipmentOptions
-     * @param string|null $vendor
-     * @param string|null $vendorCode
-     * @param string|null $model
-     * @param string|null $description
-     * @param DOMElement|null $outlets
-     * @param DOMElement[]|null $param
+     * @param string $id Должен соответствовать артикулу оффера в системе учёта заказов мерчанта. Не должен содержать пробелов
+     * @param bool $available Показывает доступность конкретного оффера
+     * @param string $name Название оффера. Может присутствовать только в единственном экземпляре
+     * @param string $price Цена оффера. Может присутствовать только в единственном экземпляре
+     * @param string $categoryId id категории продавца, в которую входит данный оффер. Может присутствовать только в единственном экземпляре
+     * @param string $barcode Штрих-код в формате EAN
+     * @param string $vat Элемент содержит значение ставки НДС для товара: NO_VAT, VAT_10, VAT_20
+     * @param string|null $url Ссылка на страницу оффера в магазине партнера
+     * @param string|null $oldprice Старая цена оффера
+     * @param array $pictures Ссылка на изображение оффера. Можно передавать несколько изображений, основным на витрине будет первое изображение.
+     * @param DOMElement|null $shipmentOptions Элемент с описанием параметров отгрузки данного оффера
+     * @param string|null $vendor Производитель
+     * @param string|null $vendorCode Код производителя
+     * @param string|null $model Модель, для объедения, товаров разного размера и цвета/принта необходимо корректно указать модель
+     * @param string|null $description Описание, используется при создании новых карточек товаров
+     * @param DOMElement|null $outlets Элемент с данными по остатку оффера
+     * @param DOMElement[]|null $params Элемент со значением характеристики данного товара
      * @return void
      * @throws DOMException
      */
@@ -72,7 +72,7 @@ class MegamarketXml
         string $price,
         string $categoryId,
         string $barcode,
-        string $vat = null,
+        string $vat = 'NO_VAT',
         string $url = null,
         string $oldprice = null,
         array $pictures = [],
@@ -124,9 +124,11 @@ class MegamarketXml
     }
 
     /**
-     * @param string $orderBefore
-     * @param int $days
-     * @param string $warehouseId
+     * Элемент для магазина
+     *
+     * @param string $orderBefore время в часах, 24-часовой формат; час, до которого в этот день принимаются заказы для доставки за days дней
+     * @param int $days число в днях, количество рабочих дней для доставки заказа
+     * @param string $warehouseId склада, с которого будет осуществлена отгрузка
      * @return void
      * @throws DOMException
      */
@@ -145,8 +147,10 @@ class MegamarketXml
     }
 
     /**
-     * @param string $orderBefore
-     * @param int $days
+     * Элемент для конкретного товара
+     *
+     * @param string $orderBefore время окончания операционного дня (обязательный параметр)
+     * @param int $days число в днях, количество рабочих дней для отгрузки заказа
      * @return DOMElement
      * @throws DOMException
      */
@@ -160,9 +164,9 @@ class MegamarketXml
     }
 
     /**
-     * @param string $id
-     * @param int $instock
-     * @return DOMElement|false
+     * @param string $id код склада (идентификатор), который вы указали в ЛКМ, раздел “Настройки” -“Доставка” / "Склад"
+     * @param int $instock количество товара на складе (шт.)
+     * @return DOMElement
      * @throws DOMException
      */
     public function makeOutlets( string $id, int $instock ) : DOMElement {
@@ -191,5 +195,38 @@ class MegamarketXml
         $param->setAttribute( 'name', $name );
 
         return $param;
+    }
+
+    /**
+     * @param string $id
+     * @param string $rate
+     * @return DOMElement
+     * @throws DOMException
+     */
+    public function makeCurrency( string $id, string $rate ) : DOMElement {
+
+        $currency = $this->xml->createElement( 'currency' );
+
+        $currency->setAttribute( 'id', $id );
+        $currency->setAttribute( 'rate', $rate );
+
+        return $currency;
+    }
+
+    /**
+     * @param DOMElement[] $currencies
+     * @return void
+     * @throws DOMException
+     */
+    public function setCurrencies( array $currencies ) : void {
+
+        $currenciesElement = $this->xml->createElement( 'currencies' );
+
+        foreach ( $currencies as $currency ) {
+
+            $currenciesElement->appendChild( $currency );
+        }
+
+        $this->xml->getElementsByTagName( 'yml_catalog' )[ 0 ]->getElementsByTagName( 'shop' )[ 0 ]->appendChild( $currenciesElement );
     }
 }
