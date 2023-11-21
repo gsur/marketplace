@@ -77,7 +77,7 @@ class MegamarketDriver implements Driver
                         $productForImport = [];
 
                         $productForImport[ 'id' ]           = $product[ 'UID' ];
-                        $productForImport[ 'name' ]         = $product[ 'ItemName' ];
+                        $productForImport[ 'name' ]         = $this->getProductProp( $product, 'manufacturer' ) . ' ' . $this->getProductProp( $product, 'name' );
                         $productForImport[ 'available' ]    = $this->getProductProp( $product, 'available' );
                         $productForImport[ 'price' ]        = $this->getProductProp( $product, 'price_rur' );
                         //У товаров с разных сайтов может совпадать id категорий с разными именами,
@@ -143,7 +143,11 @@ class MegamarketDriver implements Driver
 
         return array_map( function ( $picture ) use ( $site ) {
 
-            return $site . trim( $picture, '/' );
+            $lastSeparator = strrpos( $picture, '/' );
+            $path = substr( $picture, 0, $lastSeparator );
+            $file = substr( $picture, $lastSeparator + 1, strlen( $picture ) - 1 );
+
+            return $site . trim( $path . '/source/' . $file, '/' );
         }, $pictures );
     }
 
@@ -297,7 +301,51 @@ class MegamarketDriver implements Driver
 
         $productParams = [];
         foreach ( $params as $param )
-            $productParams[ $param ] = $product[ 'properties' ][ $param ] ?? null;
+            switch ( $param ) {
+
+                case 'weight' :
+
+                        $weight = $this->getProductProp( $product, 'weight' );
+                        if( !$weight )
+                            break;
+
+                        $productParams[ 'Weight' ] = [
+                                'name' => 'Weight',
+                                'value' => $weight,
+                            ];
+                    break;
+
+                case 'dimensions' :
+
+                        $dimentions = $this->getProductProp( $product, 'dimensions' );
+                        if( !$dimentions )
+                            break;
+
+                        $parsed = explode( 'x', $dimentions );
+                        if ( count( $parsed ) < 3 )
+                            $parsed = explode( 'х', $dimentions ); //!!!!!!!!!!!Кирилица
+                        if ( count( $parsed ) < 3 )
+                            break;
+
+                        $productParams[ 'Length' ] = [
+                            'name' => 'Length',
+                            'value' => $parsed[ 0 ],
+                        ];
+                        $productParams[ 'Width' ] = [
+                            'name' => 'Width',
+                            'value' => $parsed[ 1 ],
+                        ];
+                        $productParams[ 'Height' ] = [
+                            'name' => 'Height',
+                            'value' => $parsed[ 2 ],
+                        ];
+                    break;
+
+                default :
+
+                        $productParams[ $param ] = $product[ 'properties' ][ $param ] ?? null;
+                    break;
+            }
 
         return array_filter( $productParams );
     }

@@ -72,7 +72,7 @@ class MegamarketXml
         string $price,
         string $categoryId,
         string $barcode,
-        string $vat = 'NO_VAT',
+        string $vat = 'VAT_0',
         string $url = null,
         string $oldprice = null,
         array $pictures = [],
