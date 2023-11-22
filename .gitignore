@@ -2,6 +2,7 @@
 /public/hot
 /public/storage
 /storage/*.key
+!/storage/app/megamarket/megamarket_template.xml
 /vendor
 .env
 .env.backup

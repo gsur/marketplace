@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date=""><!--YYYY-MM-DD hh:mm-->
+    <shop>
+        <name>Сварочные технологии</name>
+        <company>ООО Техноэлемент</company>
+        <url>https://www.welding-russia.ru/</url>
+        <currencies>
+            <currency id="RUR" rate="1"/>
+        </currencies>
+        <categories></categories>
+        <offers></offers>
+    </shop>
+</yml_catalog>
