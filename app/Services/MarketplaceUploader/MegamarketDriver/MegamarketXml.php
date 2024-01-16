@@ -94,6 +94,8 @@ class MegamarketXml
         $offer->appendChild( $this->xml->createElement( 'categoryId', $categoryId ) );
         $offer->appendChild( $this->xml->createElement( 'barcode', $barcode ) );
 
+        $offer->appendChild( $this->xml->createElement( 'available', 'true' ) );
+
         if ( $url )
             $offer->appendChild( $this->xml->createElement( 'url', $url ) );
         if ( $vat )
