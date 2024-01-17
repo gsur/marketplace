@@ -87,14 +87,12 @@ class MegamarketXml
         $offer = $this->xml->createElement( 'offer' );
 
         $offer->setAttribute( 'id', str_replace( ' ', '', $id ) );
-        $offer->setAttribute( 'available', $available );
+        $offer->setAttribute( 'available', $available ? 'true' : 'false' );
 
         $offer->appendChild( $this->xml->createElement( 'name', $name ) );
         $offer->appendChild( $this->xml->createElement( 'price', $price ) );
         $offer->appendChild( $this->xml->createElement( 'categoryId', $categoryId ) );
         $offer->appendChild( $this->xml->createElement( 'barcode', $barcode ) );
-
-        $offer->appendChild( $this->xml->createElement( 'available', 'true' ) );
 
         if ( $url )
             $offer->appendChild( $this->xml->createElement( 'url', $url ) );
