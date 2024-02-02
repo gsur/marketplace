@@ -5,6 +5,7 @@ namespace App\Services\ErpProductLoader;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Support\Facades\Log;
 
 class ErpProductLoader
 {
@@ -36,6 +37,10 @@ class ErpProductLoader
         } catch ( GuzzleException $exception ) {
 
             $result = $exception->getMessage();
+
+            Log::error( $result );
+
+            return [];
         }
 
         return json_decode( $result->getBody()->getContents(), true ) ?? [];
