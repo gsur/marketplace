@@ -87,7 +87,7 @@ class MegamarketXml
         $offer = $this->xml->createElement( 'offer' );
 
         $offer->setAttribute( 'id', str_replace( ' ', '', $id ) );
-        $offer->setAttribute( 'available', $available );
+        $offer->setAttribute( 'available', $available ? 'true' : 'false' );
 
         $offer->appendChild( $this->xml->createElement( 'name', $name ) );
         $offer->appendChild( $this->xml->createElement( 'price', $price ) );

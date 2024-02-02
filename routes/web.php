@@ -16,6 +16,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/xml', function () {
+Route::get('/megamarket.xml', function () {
     return response( \Illuminate\Support\Facades\Storage::get( 'megamarket.xml' ) )->withHeaders( [ 'Content-Type' =>'text/xml' ] );
 });
