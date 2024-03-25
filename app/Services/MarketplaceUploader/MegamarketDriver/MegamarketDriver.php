@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\Storage;
 class MegamarketDriver implements Driver
 {
     private MegamarketXml $xml;
+    private ProductPropsFilter $productPropsFilter;
 
     public function __construct() {
 
         $this->xml = new MegamarketXml();
+        $this->productPropsFilter = new ProductPropsFilter( config( 'megamarket.price_difference' ) );
     }
     public function import( array $products ) {
 
@@ -79,7 +81,8 @@ class MegamarketDriver implements Driver
                         $productForImport[ 'id' ]           = $product[ 'UID' ];
                         $productForImport[ 'name' ]         = $this->getProductProp( $product, 'manufacturer' ) . ' ' . $this->getProductProp( $product, 'name' );
                         $productForImport[ 'available' ]    = $this->getProductProp( $product, 'available' );
-                        $productForImport[ 'price' ]        = $this->getProductProp( $product, 'price_rur' );
+                        $productForImport[ 'price' ]        =
+                            $this->productPropsFilter->priceDifference( $this->getProductProp( $product, 'manufacturer' ), $this->getProductProp( $product, 'price_rur' ) );
                         //У товаров с разных сайтов может совпадать id категорий с разными именами,
                         //поэтому в конец id добавляется индекс сайта
                         $productForImport[ 'categoryId' ]   = $this->getProductProp( $product, 'group_id' ) . $site[ 'index' ];
