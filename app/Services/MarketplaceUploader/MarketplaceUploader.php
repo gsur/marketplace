@@ -26,6 +26,7 @@ class MarketplaceUploader
                 throw new NotDriverException();
 
             $driver->stocks( $products );
+            $driver->prices( $products );
         }
     }
 }
