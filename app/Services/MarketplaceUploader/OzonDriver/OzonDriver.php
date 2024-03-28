@@ -110,4 +110,9 @@ class OzonDriver implements Driver
 
         return null;
     }
+
+    public function prices(array $products)
+    {
+        // TODO: Implement prices() method.
+    }
 }

@@ -15,6 +15,14 @@ class MegamarketDriver implements Driver
         $this->xml = new MegamarketXml();
         $this->client = new MegamarketClient();
     }
+
+    public function prices( array $products ) : string {
+
+        $prices = $this->getPrices( $products );
+
+        return $this->client->setPrices( $prices );
+    }
+
     public function import( array $products ) {
 
         $import = $this->getProductsForImport( $products );
@@ -100,6 +108,50 @@ class MegamarketDriver implements Driver
         }
 
         return $stocks;
+    }
+
+    /**
+     * Трансфортирование входящих данных в вид необходимый для megamarket
+     *
+     * {
+    "prices": [
+    {
+    "offerId": "10002179",
+    "price":2000,
+    "isDeleted": false
+    }
+    ]
+    }
+     *
+     *
+     * @param array $products
+     * @return array
+     */
+    private function getPrices( array $products ) : array {
+
+        $storeName = config( 'megamarket.prices_from' );
+
+        $prices = [];
+        foreach ( $products as $product ) {
+
+            if ( isset( $product[ 'UID' ] ) && isset( $product[ 'Stores' ] ) ) {
+
+                foreach ( $product[ 'Stores'] as $store ) {
+
+                    if ( $store[ 'StoreName' ] === $storeName ) {
+
+                        $price = [];
+                        $price[ 'offerId' ]     = $product[ 'UID' ];
+                        $price[ 'price' ]       = $this->getProductProp( $product, 'price_rur' );
+                        $price[ 'isDeleted' ]   = false;
+
+                        $prices[] = $price;
+                    }
+                }
+            }
+        }
+
+        return $prices;
     }
 
     private function getProductsForImport( array $products ) : array {

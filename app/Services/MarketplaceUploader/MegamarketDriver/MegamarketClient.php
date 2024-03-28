@@ -63,7 +63,7 @@ class MegamarketClient
      * Ошибка
      * 500
      *
-     * @param string $body
+     * @param array $stocks
      * @return string
      */
     public function setStocks( array $stocks ) : string {
@@ -75,6 +75,42 @@ class MegamarketClient
 
                     'token' => $this->token,
                     'stocks' => $stocks,
+                ]
+            ]
+        ) );
+    }
+
+    /**
+     * Принимает
+     * {
+    "meta": {},
+    "data": {
+    "token": "********-****-****-****-************",
+    "prices": [
+    {
+    "offerId": "10002179",
+    "price":2000,
+    "isDeleted": false //----если false то старая цена не удаляется, а у товара показаны 2 цены
+    }
+    ]
+    ]
+    }
+    }
+     * Ошибка
+     * 500
+     *
+     * @param array $prices
+     * @return string
+     */
+    public function setPrices( array $prices ) : string {
+
+        return $this->clientResult( 'manualPrice/save', json_encode(
+            [
+                'meta' => [],
+                'data' => [
+
+                    'token' => $this->token,
+                    'prices' => $prices,
                 ]
             ]
         ) );
