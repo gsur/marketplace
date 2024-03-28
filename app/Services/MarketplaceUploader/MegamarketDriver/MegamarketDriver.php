@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Storage;
 class MegamarketDriver implements Driver
 {
     private MegamarketXml $xml;
-    private ProductPropsFilter $productPropsFilter;
+    private MegamarketClient $client;
 
     public function __construct() {
 
         $this->xml = new MegamarketXml();
-        $this->productPropsFilter = new ProductPropsFilter( config( 'megamarket.price_difference' ) );
+        $this->client = new MegamarketClient();
     }
     public function import( array $products ) {
 
@@ -53,9 +53,53 @@ class MegamarketDriver implements Driver
         Storage::put( 'megamarket.xml', $this->xml->asXml() );
     }
 
-    public function stocks( array $products ) {
+    public function stocks( array $products ) : string {
 
+        $stocks = $this->getStocks( $products );
 
+        return $this->client->setStocks( $stocks );
+    }
+
+    /**
+     * Трансфортирование входящих данных в вид необходимый для megamarket
+     *
+     * {
+    "stocks": [
+    {
+    "offerId": "7",
+    "quantity": 798
+    }
+    ]
+    }
+     *
+     *
+     * @param array $products
+     * @return array
+     */
+    private function getStocks( array $products ) : array {
+
+        $storeName = config( 'megamarket.stocks_from' );
+
+        $stocks = [];
+        foreach ( $products as $product ) {
+
+            if ( isset( $product[ 'UID' ] ) && isset( $product[ 'Stores' ] ) ) {
+
+                foreach ( $product[ 'Stores'] as $store ) {
+
+                    if ( $store[ 'StoreName' ] === $storeName && isset( $store[ 'Available' ] ) ) {
+
+                        $stock = [];
+                        $stock[ 'offerId' ]  = $product[ 'UID' ];
+                        $stock[ 'quantity' ] = $store[ 'Available' ];
+
+                        $stocks[] = $stock;
+                    }
+                }
+            }
+        }
+
+        return $stocks;
     }
 
     private function getProductsForImport( array $products ) : array {
@@ -81,8 +125,7 @@ class MegamarketDriver implements Driver
                         $productForImport[ 'id' ]           = $product[ 'UID' ];
                         $productForImport[ 'name' ]         = $this->getProductProp( $product, 'manufacturer' ) . ' ' . $this->getProductProp( $product, 'name' );
                         $productForImport[ 'available' ]    = $this->getProductProp( $product, 'available' );
-                        $productForImport[ 'price' ]        =
-                            $this->productPropsFilter->priceDifference( $this->getProductProp( $product, 'manufacturer' ), $this->getProductProp( $product, 'price_rur' ) );
+                        $productForImport[ 'price' ]        = $this->getProductProp( $product, 'price_rur' );
                         //У товаров с разных сайтов может совпадать id категорий с разными именами,
                         //поэтому в конец id добавляется индекс сайта
                         $productForImport[ 'categoryId' ]   = $this->getProductProp( $product, 'group_id' ) . $site[ 'index' ];
@@ -308,45 +351,45 @@ class MegamarketDriver implements Driver
 
                 case 'weight' :
 
-                        $weight = $this->getProductProp( $product, 'weight' );
-                        if( !$weight )
-                            break;
+                    $weight = $this->getProductProp( $product, 'weight' );
+                    if( !$weight )
+                        break;
 
-                        $productParams[ 'Weight' ] = [
-                                'name' => 'Weight',
-                                'value' => $weight,
-                            ];
+                    $productParams[ 'Weight' ] = [
+                        'name' => 'Weight',
+                        'value' => $weight,
+                    ];
                     break;
 
                 case 'dimensions' :
 
-                        $dimentions = $this->getProductProp( $product, 'dimensions' );
-                        if( !$dimentions )
-                            break;
+                    $dimentions = $this->getProductProp( $product, 'dimensions' );
+                    if( !$dimentions )
+                        break;
 
-                        $parsed = explode( 'x', $dimentions );
-                        if ( count( $parsed ) < 3 )
-                            $parsed = explode( 'х', $dimentions ); //!!!!!!!!!!!Кирилица
-                        if ( count( $parsed ) < 3 )
-                            break;
+                    $parsed = explode( 'x', $dimentions );
+                    if ( count( $parsed ) < 3 )
+                        $parsed = explode( 'х', $dimentions ); //!!!!!!!!!!!Кирилица
+                    if ( count( $parsed ) < 3 )
+                        break;
 
-                        $productParams[ 'Length' ] = [
-                            'name' => 'Length',
-                            'value' => $parsed[ 0 ],
-                        ];
-                        $productParams[ 'Width' ] = [
-                            'name' => 'Width',
-                            'value' => $parsed[ 1 ],
-                        ];
-                        $productParams[ 'Height' ] = [
-                            'name' => 'Height',
-                            'value' => $parsed[ 2 ],
-                        ];
+                    $productParams[ 'Length' ] = [
+                        'name' => 'Length',
+                        'value' => $parsed[ 0 ],
+                    ];
+                    $productParams[ 'Width' ] = [
+                        'name' => 'Width',
+                        'value' => $parsed[ 1 ],
+                    ];
+                    $productParams[ 'Height' ] = [
+                        'name' => 'Height',
+                        'value' => $parsed[ 2 ],
+                    ];
                     break;
 
                 default :
 
-                        $productParams[ $param ] = $product[ 'properties' ][ $param ] ?? null;
+                    $productParams[ $param ] = $product[ 'properties' ][ $param ] ?? null;
                     break;
             }
 

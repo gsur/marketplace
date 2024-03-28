@@ -31,7 +31,7 @@ class OzonClient
      * @param array $headers
      * @return string
      */
-    private function clientResult( string$uri = '', ?string $body = null, string $method = 'POST', array $headers = []  ) : string {
+    private function clientResult( string $uri = '', ?string $body = null, string $method = 'POST', array $headers = []  ) : string {
 
         try {
 

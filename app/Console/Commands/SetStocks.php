@@ -45,7 +45,7 @@ class SetStocks extends Command
 
         $mpUploader = new MarketplaceUploader();
 
-        $mpUploader->upload( $epLoader->getProducts() );
+        $mpUploader->stocks( $epLoader->getProducts() );
 
         return 0;
     }

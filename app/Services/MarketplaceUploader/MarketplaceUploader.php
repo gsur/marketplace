@@ -16,7 +16,7 @@ class MarketplaceUploader
      * @return void
      * @throws NotDriverException
      */
-    public function upload( array $products ) : void {
+    public function stocks( array $products ) : void {
 
         foreach ( $this->drivers as $driverId => $driverClassName ) {
 
@@ -25,7 +25,6 @@ class MarketplaceUploader
             if ( !( $driver instanceof Driver ) )
                 throw new NotDriverException();
 
-            $driver->import( $products );
             $driver->stocks( $products );
         }
     }
