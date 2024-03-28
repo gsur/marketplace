@@ -23,7 +23,7 @@ class ProductPropsFilter
         foreach ( $this->manufPriceDifferenceCondition as $conditions ) {
 
             if ( $conditions[ 'manuf' ] == $manufacturer )
-                return $this->diffPrice( $price, $conditions[ 'sign' ], $conditions[ 'coef' ] );
+                return ( int ) $this->diffPrice( $price, $conditions[ 'sign' ], $conditions[ 'coef' ] );
         }
 
         return $price;
