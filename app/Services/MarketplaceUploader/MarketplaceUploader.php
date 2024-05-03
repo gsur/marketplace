@@ -27,6 +27,7 @@ class MarketplaceUploader
 
             $driver->stocks( $products );
             $driver->prices( $products );
+            $driver->import( $products );
         }
     }
 }

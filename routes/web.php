@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    abort( 403 );
 });
 Route::get('/megamarket.xml', function () {
     return response( \Illuminate\Support\Facades\Storage::get( 'megamarket.xml' ) )->withHeaders( [ 'Content-Type' =>'text/xml' ] );
 });
+Route::any( 'order/new', [ \App\Http\Controllers\MegamarketController::class, 'newOrder' ] );
+Route::any( 'order/cancel', [ \App\Http\Controllers\MegamarketController::class, 'cancelOrder' ] );
