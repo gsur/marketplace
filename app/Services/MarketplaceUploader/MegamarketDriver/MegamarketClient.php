@@ -16,7 +16,7 @@ class MegamarketClient
 
         $this->client = new Client( [
 
-            'base_uri' => 'https://api.megamarket.tech/api/merchantIntegration/v1/offerService',
+            'base_uri' => 'https://api.megamarket.tech/api/merchantIntegration/v1/offerService/',
             'headers' => [
 
                 'Content-Type' => 'application/json',
