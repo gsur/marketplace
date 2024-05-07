@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 
 use App\Services\ErpProductLoader\ErpProductLoader;
 use App\Services\MarketplaceUploader\MarketplaceUploader;
+use App\Services\MarketplaceUploader\MegamarketDriver\ProductsStorage;
 use App\Services\MarketplaceUploader\OzonDriver\OzonDriver;
 use Illuminate\Console\Command;
 

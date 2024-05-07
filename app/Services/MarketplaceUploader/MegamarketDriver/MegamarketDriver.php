@@ -86,12 +86,27 @@ class MegamarketDriver implements Driver
      */
     private function getStocks( array $products ) : array {
 
+        $productsStorage = new ProductsStorage();
+
+        $productsUIDList = $productsStorage->getUIDList(); //Список товаров, которые хотя бы раз обновляли остаток
+
+        $existingInStorageProducts = []; //Список товаров из erp, которые уже присутствуют в списке из БД
+
         $storeName = config( 'megamarket.stocks_from' );
 
         $stocks = [];
         foreach ( $products as $product ) {
 
             if ( isset( $product[ 'UID' ] ) && isset( $product[ 'Stores' ] ) ) {
+
+                if ( !in_array( $product[ 'UID' ], $productsUIDList ) ) { //Если товар впервые обновляет остаток
+
+                    $productsStorage->saveProduct( $product[ 'UID' ], false ); //Запись в БД
+                } else { //Если товар уже обновлял остаток
+
+                    $existingInStorageProducts[] = $product[ 'UID' ]; //Запись в список
+                    $productsStorage->updateProduct( $product[ 'UID' ], false ); //Установка флага "был обнулён"
+                }
 
                 foreach ( $product[ 'Stores'] as $store ) {
 
@@ -104,6 +119,23 @@ class MegamarketDriver implements Driver
                         $stocks[] = $stock;
                     }
                 }
+            }
+        }
+        //Остаются только те товары, что обновляли остаток, но не пришли в этот раз из erp
+        $productsList = $productsStorage->getList( array_diff( $productsUIDList, $existingInStorageProducts ) );
+
+        foreach ( $productsList as $product ) {
+
+            if ( !$product->nullify ) {
+
+                $stock = [];
+                $stock['offerId'] = $product->UID;
+                $stock['quantity'] = 0;
+
+                $stocks[] = $stock;
+
+                $product->nullify = true;
+                $product->save();
             }
         }
 
