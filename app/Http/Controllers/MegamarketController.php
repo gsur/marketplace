@@ -23,7 +23,6 @@ class MegamarketController extends Controller
 
         $queue = new AMPQueue();
         $queue->connect();
-        Log::info( $content );
         $queue->order( $content, $type );
         $queue->close();
 

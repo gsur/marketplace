@@ -34,6 +34,9 @@ class MegamarketDriver implements Driver
 
         foreach ( $import[ 'products' ] as $product ) {
 
+            if ( is_null( $product[ 'price' ] ) )
+                continue;
+
             $params = [];
             foreach ( $product[ 'params' ] as $param ) {
 
