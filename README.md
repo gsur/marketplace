@@ -1,64 +1,86 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Marketplace Integration Service
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This project integrates an internal ERP system with external marketplaces. It receives orders, updates stocks and prices, and generates an XML feed for Megamarket.
 
-## About Laravel
+## 🛠️ Технологический стек
+- PHP 8 / Laravel 8
+- RabbitMQ (php-amqplib)
+- MySQL
+- GuzzleHTTP
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🧠 Бизнес-логика
+### Основные сущности
+- **Product** – минимальная модель для отслеживания статуса обнуления остатков.
+- **Order** – данные заказа передаются в очередь без сохранения в БД.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Ключевые процессы
+1. **Обработка заказов** – эндпоинты принимают новые и отменённые заказы и кладут сообщение в RabbitMQ.
+2. **Синхронизация товаров** – каждые 10 минут из ERP подтягиваются товары и обновляются запасы/цены на маркетплейсах (Ozon и Megamarket).
+3. **Генерация XML** – по запросу выдаётся сформированный XML‑файл для Megamarket.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🏗️ Архитектура
+- `app/Services` – сервисы для работы с ERP и маркетплейсами.
+- `MarketplaceUploader` – точка входа для отправки данных на все драйверы.
+- `OzonDriver` и `MegamarketDriver` – реализация обновления каждого маркетплейса.
+- `AMPQueue` – отправка сообщений о заказах в RabbitMQ.
 
-## Learning Laravel
+## 🔌 API Reference
+### POST /order/new
+Передаёт новый заказ в очередь.
+```json
+{
+  "id": "123",
+  "items": [...]
+}
+```
+**Ответ**
+```json
+{
+  "data": [],
+  "meta": [],
+  "success": 1
+}
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### POST /order/cancel
+Аналогично `/order/new`, но помечает заказ как отменённый.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### GET /megamarket.xml
+Возвращает сгенерированный прайс‑лист в формате XML.
 
-## Laravel Sponsors
+## ⏰ Фоновые задачи
+### Обновление остатков
+- **Файл**: `app/Console/Commands/SetStocks.php`
+- **Расписание**: каждые 10 минут (см. `app/Console/Kernel.php`)
+- **Что делает**: загружает товары из ERP и отправляет данные на все драйверы маркетплейсов (`MarketplaceUploader`).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## 🚀 Локальный запуск
+### Необходимые утилиты
+- PHP 8 с расширением `dom`
+- Composer
+- MySQL и RabbitMQ
 
-### Premium Partners
+### Установка
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+### Запуск приложения
+```bash
+php artisan serve
+```
 
-## Contributing
+## 🧪 Тестирование
+```bash
+vendor/bin/phpunit
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 📂 Структура проекта
+- `app/Http` – контроллеры и middleware.
+- `app/Console` – консольные команды и расписание.
+- `app/Services` – логика интеграций с ERP и маркетплейсами.
+- `database` – миграции и сидеры.
+- `routes` – определения HTTP/CLI маршрутов.
